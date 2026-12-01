@@ -1,8 +1,8 @@
 {
   "RandomSeed": 42,
   "Simulationsdauer": 480,
-  "BewegungszeitEingangZurRezeptionSekunden": 50,
-  "BewegungszeitInnerhalbKlinikSekunden": 300,
-  "BewegungszeitArztZumAusgangSekunden": 300,
-  "BewegungszeitRezeptionZumAusgangSekunden": 50
+  "BewegungszeitEingangZurRezeptionSekunden": 5,
+  "BewegungszeitInnerhalbKlinikSekunden": 10,
+  "BewegungszeitArztZumAusgangSekunden": 15,
+  "BewegungszeitRezeptionZumAusgangSekunden": 5
 }
