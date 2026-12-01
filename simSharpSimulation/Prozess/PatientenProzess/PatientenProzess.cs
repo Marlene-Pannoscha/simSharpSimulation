@@ -10,6 +10,8 @@ namespace simSharpSimulation
         private const double WahrscheinlichkeitNachArztZurRezeption = 0.6;
         private readonly Random rnd;
         private readonly int personalSeed;
+        // ROLLENWECHSEL - Eingabeplan bleibt konstant; Personalpool entsteht fuer jeden Tag neu.
+        // null bedeutet bisherigen Ablauf. Ein Plan schaltet den gemeinsamen Personalbetrieb ein.
         private readonly PersonalEinsatzplan? personalEinsatzplan;
         public PersonalRollenPool? Personalpool { get; private set; }
         private readonly SimulationsDaten daten;
@@ -60,6 +62,8 @@ namespace simSharpSimulation
                 // Das Datum wird für jeden Durchlauf um 'tag' Tage erhöht.
                 var env = new Simulation(startDatum.AddDays(tag));
                 SetzeTageszustandZurueck();
+                // Neuer Tag = neue freie Laufzeitpersonen und leere Arbeitsplatzreservierungen.
+                // Der separate Personal-Seed sorgt fuer wiederholbare Arbeitsplatzwahl ohne Einfluss auf Patienten-Zufallszahlen.
                 Personalpool = personalEinsatzplan is null ? null : new PersonalRollenPool(
                     env, personalEinsatzplan, unchecked(personalSeed * 397 + tag), SimulationKonfiguration.SIMULATIONSDAUER);
                 var aerzte = new BeweglicherArztPool(env, ArztKonfiguration.ANZAHL_AERZTE);
@@ -71,6 +75,8 @@ namespace simSharpSimulation
                 var schwesterzimmer = new Resource(
                     env,
                     capacity: KonfigurationJsonExport.Finanzen.Fixkosten.AnzahlBehandlungsraeumeSchwester);
+                // Die Prognose verwendet weiterhin getrennte Rollenkapazitaeten. Bei mehrfach
+                // qualifiziertem Personal ist sie eine Naeherung; echte Zuteilungen regelt ausschliesslich der Pool.
                 InitialisierePrognoseRessourcen();
                 env.Process(AktiviereAufnahmeprognoseEineStundeVorSchliessung(env));
 

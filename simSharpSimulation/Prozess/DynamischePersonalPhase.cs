@@ -8,6 +8,10 @@ namespace simSharpSimulation;
 /// <summary>Gemeinsamer Offline-Ablauf mit atomarer Personal-/Platzreservierung.</summary>
 public static class DynamischePersonalPhase
 {
+    // ROLLENWECHSEL - Gemeinsamer Stationsablauf fuer Rezeption, Schwester und Arzt.
+    // Ablauf: Aufgabe anmelden -> Zuweisung abwarten -> Patient und Personal ankommen lassen
+    // -> Behandlung messen und ausfuehren -> Reservierung durch using freigeben.
+    // Jedes yield gibt die Kontrolle an die SimSharp-Ereignissteuerung zurueck.
     public static IEnumerable<Event> Durchlaufe(Simulation env, int patientId, string rolle,
         PersonalRollenPool pool, PatientenTyp patientenTyp, double ankunftszeit, bool hatTermin,
         TimeSpan patientenweg, TimeSpan wegZumAusgang, double behandlungsdauer,
@@ -25,11 +29,16 @@ public static class DynamischePersonalPhase
             if (!warFrei) daten.LogEvent(Jetzt(), "wartet_in_rezeption_warteschlange", patientId);
         }
         if (wartetSchwester) daten.LogEvent(Jetzt(), "betritt_schwester_warteschlange", patientId);
+        // Rezeption: gleiche Patientenprioritaet fuer alle, daher Eingangsreihenfolge.
+        // Schwester/Arzt: Kurz=1, Mittel=2, Lang=3. Das ist eine Modellregel nach Patiententyp,
+        // keine medizinische Dringlichkeit. Der Rollenrang wird im Pool noch davor verglichen.
         int prioritaet = rolle == "Rezeption" ? 0 : ErmittlePatientenPrioritaet(patientenTyp);
         prognose.RegistriereWartend(patientId, behandlungsdauer, prioritaet);
         bool abgebrochen = Jetzt() >= schichtende;
         if (!abgebrochen)
         {
+            // using sorgt bei normalem Ende und Feierabend-Abbruch fuer die Rueckgabe.
+            // Ein Schichtende kann das Warten beenden, aber eine schon laufende Behandlung nicht unterbrechen.
             using var auftrag = pool.Anfordern(rolle, prioritaet, patientId);
             var schluss = env.Timeout(TimeSpan.FromMinutes(Math.Max(0, schichtende - Jetzt())));
             yield return auftrag.Ereignis | schluss;
@@ -38,6 +47,9 @@ public static class DynamischePersonalPhase
             {
                 var platz = auftrag.Arbeitsplatz!;
                 int personalNummer = pool.PersonalNummer(auftrag.Person!.Id, rolle);
+                // Alle Ereignisse dieser Aufgabe tragen dieselbe Personal-ID und Arbeitsplatz-ID.
+                // PersonalRolle ist die tatsaechlich ausgeuebte Aufgabe, nicht zwingend die Stammrolle.
+                // Die bisherigen numerischen Arzt-/Schwester-IDs bleiben fuer aeltere Auswertungen erhalten.
                 void Log(string typ, double dauer = 0) => daten.LogEvent(Jetzt(), typ, patientId,
                     arztId: rolle == "Arzt" ? personalNummer : null,
                     schwesterId: rolle == "Schwester" ? personalNummer : null,
@@ -49,6 +61,8 @@ public static class DynamischePersonalPhase
                 string geht = rolle switch { "Rezeption" => "geht_zum_rezeptionsplatz", "Schwester" => "geht_zur_schwester", _ => "geht_zum_arzt" };
                 Log(geht, patientenweg.TotalMinutes);
                 var patientAnkunft = env.Timeout(patientenweg);
+                // & bedeutet: BEIDE muessen angekommen sein. | bedeutet: alternativ Schichtende.
+                // Personalwege beruhen auf Layoutdaten; patientenweg ist weiterhin eine konfigurierte feste Dauer.
                 yield return (patientAnkunft & auftrag.Ankunft) | schluss;
                 abgebrochen = !patientAnkunft.IsProcessed || !auftrag.Ankunft.IsProcessed || Jetzt() >= schichtende;
                 if (!abgebrochen)
@@ -60,6 +74,9 @@ public static class DynamischePersonalPhase
                     if (rolle == "Arzt") daten.ErfasseArztBehandlungBegonnen(env.StartDate);
                     Log(startet);
                     prognose.StarteBehandlung(patientId, Jetzt(), behandlungsdauer);
+                    // Wartezeit wird beim wirklichen Behandlungsbeginn gemessen und enthaelt je nach
+                    // Phase auch vorherige Wege-/Wartezimmeranteile. Sie ist nicht nur reine Queue-Zeit.
+                    // Die Statistik wird nach ausgefuehrter Rolle verbucht: Schwester an Rezeption zaehlt hier als Rezeption.
                     double warten = Jetzt() - ankunftszeit;
                     switch (rolle)
                     {
@@ -86,6 +103,8 @@ public static class DynamischePersonalPhase
                 }
             }
         }
+        // Im Erfolgsfall ist die Reservierung beim Verlassen des using-Blocks schon freigegeben.
+        // Der folgende Abschnitt behandelt nur noch den Abbruch vor Behandlungsbeginn.
         if (!abgebrochen) yield break;
         prognose.EntfernePatient(patientId);
         string rolleKlein = rolle.ToLowerInvariant();

@@ -119,6 +119,9 @@ namespace simSharpSimulation
         /// Speichert ein Ereignis im Trace-Format:
         /// "Zeit;EventTyp;VonZustand;ZuZustand;PatientId;ArztId;SchwesterId".
         /// </summary>
+        // ROLLENWECHSEL - Das bisherige sieben-spaltige Trace-Format bleibt bestehen.
+        // Stabile Personal-/Arbeitsplatz-IDs gehen zusaetzlich ueber das Live-Ereignis an Godot.
+        // Die JSON-Zustandszuordnung fuehrt geht_zum_rezeptionsplatz weiter als Warten an der Rezeption.
         public void LogEvent(double zeit, string eventTyp, int patientId, int? arztId = null, int? schwesterId = null,
             double bewegungsdauerMinuten = 0, string? personalId = null,
             string? arbeitsplatzId = null, string? personalRolle = null)
@@ -229,6 +232,9 @@ namespace simSharpSimulation
                 RestKapazitaet: 0));
         }
 
+        // Die aufrufende Phase entscheidet nach ausgefuehrter Aufgabe, nicht nach Stammrolle.
+        // Diese Stationssummen sind keine vollstaendige Auslastung einer wechselnden Person.
+        // Personenbezogene Wege-/Reservierungs-/Leerlaufstatistik ist bisher nicht vollstaendig integriert.
         public void ErfasseSchwesterWartezeit(double wartezeitSchwester, PatientenTyp patientenTyp, bool hatTermin)
         {
             SchwesternWartezeiten.Add(wartezeitSchwester);

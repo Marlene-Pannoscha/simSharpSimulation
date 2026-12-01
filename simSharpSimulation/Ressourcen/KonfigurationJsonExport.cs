@@ -31,6 +31,9 @@ namespace simSharpSimulation
                 throw new FileNotFoundException($"Konfigurationen fehlen im Ressourcenordner: {zielOrdner}");
             }
 
+            // ROLLENWECHSEL - Vorlagen gemeinsam mit den uebrigen Ressourcen laden und pruefen.
+            // Die folgenden Anzahl-Werte bestimmen weiterhin die Standardbesetzung (1/1/2),
+            // nicht die Summe aller in der Personal-JSON vorhandenen Vorlagen.
             var personal = PersonalKonfiguration.Laden(Path.Combine(zielOrdner, "personal.json"));
             var arzt = LeseJson<ArztKonfigurationJson>(Path.Combine(zielOrdner, "arzt-konfiguration.json"));
             ArztKonfiguration.ANZAHL_AERZTE = arzt.AnzahlAerzte;
@@ -71,6 +74,7 @@ namespace simSharpSimulation
             SimulationKonfiguration.BEWEGUNGSZEIT_REZEPTION_ZUM_AUSGANG_SEKUNDEN = simulation.BewegungszeitRezeptionZumAusgangSekunden;
 
             LadeFinanzen();
+            // Erst nach erfolgreichem Laden die geprueften Vorlagen fuer die Anwendung bereitstellen.
             Personal = personal.Personen;
         }
 

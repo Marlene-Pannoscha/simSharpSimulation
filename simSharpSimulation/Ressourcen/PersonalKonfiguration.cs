@@ -19,6 +19,10 @@ public sealed class PersonalKonfiguration
         Json = json;
     }
 
+    // ROLLENWECHSEL - Eine Quelle: Auch Godot liest diese Datei ueber PersonalKonfigurationBridge.
+    // personal.json ist eine Vorlagenliste; erst der Einsatzplan bestimmt, wer eingestellt ist.
+    // JSON-Felder: id = Identitaet, stammrolle = Personalgruppe, qualifikationen = erlaubte Aufgaben,
+    // einsatzrolle = Startrolle, modell = Aussehen der Figur. Die letzten beiden bleiben im Roh-JSON.
     public static PersonalKonfiguration Laden(string? pfad = null)
     {
         pfad ??= Path.Combine(KonfigurationJsonExport.ErmittleRessourcenOrdner(), "personal.json");
@@ -42,12 +46,16 @@ public sealed class PersonalKonfiguration
             (version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int nummer) || nummer != 1))
             throw new ArgumentException("Unbekannte Personalkonfigurationsversion.", nameof(json));
 
+        // Jeden Eintrag fachlich pruefen und danach doppelte IDs verhindern:
+        // Dieselbe ID darf niemals versehentlich zwei unabhaengige Laufzeitpersonen erzeugen.
         var personen = personal.EnumerateArray().Select(LesePerson).ToArray();
         if (personen.Length == 0 || personen.Select(p => p.Id).Distinct(StringComparer.Ordinal).Count() != personen.Length)
             throw new ArgumentException("Die Personenliste ist leer oder enthaelt doppelte IDs.", nameof(json));
         return new PersonalKonfiguration(json, Array.AsReadOnly(personen));
     }
 
+    // Alte Eintraege ohne Stammrolle verwenden die erste Qualifikation;
+    // neue Eintraege koennen die Stammrolle ausdruecklich angeben.
     private static PersonalDefinition LesePerson(JsonElement eintrag)
     {
         if (eintrag.ValueKind != JsonValueKind.Object ||

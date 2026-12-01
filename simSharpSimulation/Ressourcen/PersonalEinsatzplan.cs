@@ -4,6 +4,9 @@ using System.Linq;
 
 namespace simSharpSimulation;
 
+// ROLLENWECHSEL - Reine Eingabedaten ohne Godot-Typen: Ein Arbeitsplatz hat eine
+// eindeutige ID, seine Aufgabenrolle, einen Raum und eine Position in der Grundrissebene.
+// Mehrere Arbeitsplaetze im selben Raum koennen getrennt reserviert werden.
 public sealed record PersonalArbeitsplatz(string Id, string Rolle, string RaumId, double X, double Z);
 public sealed record PersonalWegpunkt(double X, double Z);
 public sealed record PersonalWeg(string VonId, string NachId, IReadOnlyList<PersonalWegpunkt> Punkte);
@@ -17,6 +20,9 @@ public sealed class PersonalEinsatzplan
     public double MeterProSekunde { get; }
     private readonly Dictionary<(string, string), IReadOnlyList<PersonalWegpunkt>> wege = new();
 
+    // Der Plan bleibt fuer den gesamten Lauf unveraendert. Vorschau und Echtlauf erhalten
+    // dieselben Eingaben, aber jeweils eigene veraenderliche Personalzustaende.
+    // Startplaetze legen nur den Tagesbeginn fest; spaetere Arbeitsplaetze waehlt der Rollenpool.
     public PersonalEinsatzplan(IEnumerable<PersonalDefinition> personen, IEnumerable<PersonalArbeitsplatz> plaetze,
         IReadOnlyDictionary<string, string> startplaetze, IEnumerable<PersonalWeg>? laufwege = null,
         double meterProSekunde = 1.2)
@@ -33,6 +39,8 @@ public sealed class PersonalEinsatzplan
             throw new ArgumentException("Arbeitsplaetze brauchen eindeutige IDs und endliche Koordinaten.");
         foreach (var platz in a) PersonalDefinition.PruefeRolle(platz.Rolle);
         var nachId = a.ToDictionary(x => x.Id);
+        // Jede eingestellte Person braucht genau einen bekannten, passenden Startplatz;
+        // zwei Personen duerfen nicht am selben Startarbeitsplatz eingeplant sein.
         if (startplaetze.Count != p.Length || startplaetze.Values.Distinct().Count() != p.Length ||
             p.Any(x => !startplaetze.TryGetValue(x.Id, out var id) || !nachId.TryGetValue(id, out var platz) ||
                 !x.Qualifikationen.Contains(platz.Rolle)))
@@ -62,6 +70,8 @@ public sealed class PersonalEinsatzplan
             throw new ArgumentException("Die Personal-Wegematrix ist unvollstaendig.");
     }
 
+    // Die Wegliste beschreibt eine gerichtete Strecke von Arbeitsplatz zu Arbeitsplatz.
+    // Erst der Rollenpool rechnet ihre Laenge mit der Gehgeschwindigkeit in Minuten um.
     internal IReadOnlyList<PersonalWegpunkt> Weg(string vonId, string nachId)
     {
         if (wege.TryGetValue((vonId, nachId), out var punkte)) return punkte;
@@ -73,6 +83,8 @@ public sealed class PersonalEinsatzplan
     internal static double Abstand(PersonalWegpunkt a, PersonalWegpunkt b) =>
         Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Z - b.Z, 2));
 
+    // Hilfseinstieg ohne echten Grundriss: virtuelle Plaetze am gleichen Ort.
+    // Der Godot-Offlinebetrieb verwendet stattdessen den vollstaendigen Layoutplan.
     internal static PersonalEinsatzplan OhneLayout(IEnumerable<PersonalDefinition> personen)
     {
         var p = personen.ToArray();

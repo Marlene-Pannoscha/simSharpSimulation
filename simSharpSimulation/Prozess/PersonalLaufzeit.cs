@@ -4,8 +4,13 @@ using System.Linq;
 
 namespace simSharpSimulation;
 
+// ROLLENWECHSEL - Frei: fuer neue Aufgaben verfuegbar. Unterwegs: Person und Zielplatz
+// sind reserviert. Beschaeftigt: angekommen und weiter reserviert, gegebenenfalls
+// noch auf den Patienten wartend; dieser Zustand allein beweist keinen Behandlungsbeginn.
 public enum PersonalStatus { Frei, Unterwegs, Beschaeftigt }
 
+// Lesekopie fuer die Darstellung: Godot erhaelt Werte und aendert damit keine Reservierung.
+// Standort bleibt auf einem Weg der Ausgangsplatz; Ziel bezeichnet den reservierten Ankunftsplatz.
 public sealed record PersonalMomentaufnahme(string Id, string Rolle, PersonalStatus Zustand,
     string StandortId, string? ZielId, int? PatientId, string? Aufgabe, double X, double Z,
     double AbfahrtMinute, double AnkunftMinute);
@@ -13,6 +18,8 @@ public sealed record PersonalMomentaufnahme(string Id, string Rolle, PersonalSta
 /// <summary>Genau ein veraenderlicher Zustand je Person und Simulationstag.</summary>
 public sealed class PersonalLaufzeit
 {
+    // Die Definition bleibt gleich, waehrend aktuelle Rolle, Aufgabe und Standort wechseln.
+    // Auch eine freie Person behaelt ihre zuletzt ausgeuebte Rolle fuer die Anzeige.
     public PersonalDefinition Definition { get; }
     public string Id => Definition.Id;
     public string AktuelleRolle { get; internal set; }
@@ -32,6 +39,9 @@ public sealed class PersonalLaufzeit
         AktuelleRolle = start.Rolle;
     }
 
+    // Nur Position lesen, keine Simulationsereignisse ausloesen. Die SimSharp-Uhr bestimmt,
+    // wie viel vom Weg vergangen ist; die Figur folgt abschnittsweise den Wegpunkten.
+    // So bewegen sich Personal und Darstellung bei Pause/Reset mit derselben Modellzeit.
     public PersonalMomentaufnahme Lesen(double minute)
     {
         double x = Standort.X, z = Standort.Z;
@@ -41,6 +51,8 @@ public sealed class PersonalLaufzeit
             double laenge = 0;
             for (int i = 1; i < Wegpunkte.Count; i++)
                 laenge += PersonalEinsatzplan.Abstand(Wegpunkte[i - 1], Wegpunkte[i]);
+            // Den Zeitanteil auf die gesamte Weglaenge anwenden, damit kurze und lange
+            // Wegabschnitte mit derselben Geschwindigkeit durchlaufen werden.
             double rest = faktor * laenge;
             for (int i = 1; i < Wegpunkte.Count; i++)
             {

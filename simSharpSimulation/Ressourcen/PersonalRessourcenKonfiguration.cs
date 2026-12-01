@@ -5,6 +5,9 @@ namespace simSharpSimulation;
 // Die Klassennamen bleiben fuer Simulation, WPF, Diagramme und Godot-Anbindung erhalten.
 
 /// <summary>Kapazitaet und mittlere Behandlungsdauer der Aerzte.</summary>
+// ROLLENWECHSEL - Diese bisherigen Zahlen bleiben fuer Standardbesetzung, alte
+// Aufrufer und Prognosen bestehen. Sie ersetzen keine Liste individueller Personen.
+// Im neuen Offlinebetrieb entscheidet der gemeinsame Rollenpool ueber die wirkliche Verfuegbarkeit.
 public static class ArztKonfiguration
 {
     public static int ANZAHL_AERZTE { get; set; }

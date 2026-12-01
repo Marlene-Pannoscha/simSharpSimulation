@@ -12,9 +12,15 @@ public sealed class PersonalRollenPool
     private readonly PersonalEinsatzplan plan;
     private readonly Random zufall;
     private readonly double schichtende;
+    // ROLLENWECHSEL - Virtuelle Idle-Warteschlangen, keine physischen Warteorte.
+    // Dieselbe Laufzeitperson kann gleichzeitig in mehreren Listen stehen, solange sie frei ist.
+    // Diese Listen sind von den wartenden Patientenaufgaben in wartend getrennt.
     private readonly Dictionary<string, LinkedList<PersonalLaufzeit>> freie = new(StringComparer.Ordinal)
     { ["Rezeption"] = new(), ["Schwester"] = new(), ["Arzt"] = new() };
     private readonly Dictionary<string, PersonalLaufzeit> personen;
+    // Arbeitsplatzbelegung ist unabhaengig von der Personenliste. Reserviert wird ab
+    // Zuweisung bis Aufgabenende, also auch waehrend des Personalweges.
+    // Freies Personal behaelt seinen Standort, haelt aber keine Aufgabenreservierung am Platz.
     private readonly HashSet<string> belegtePlaetze = new(StringComparer.Ordinal);
     private readonly List<PersonalAnforderung> wartend = new();
     private long naechsteNummer;
@@ -37,6 +43,8 @@ public sealed class PersonalRollenPool
         this.plan = plan;
         schichtende = schichtendeMinuten;
         zufall = new Random(seed);
+        // Genau ein veraenderliches Objekt je eingestellter Person und Tag;
+        // die JSON-Vorlagen werden hier nicht automatisch zu weiterem Personal erweitert.
         personen = plan.Personen.ToDictionary(p => p.Id, p => new PersonalLaufzeit(p,
             plan.Arbeitsplaetze.Single(a => a.Id == plan.Startplaetze[p.Id])));
         foreach (var person in personen.Values) Einreihen(person);
@@ -61,6 +69,9 @@ public sealed class PersonalRollenPool
     public bool IstVerfuegbar(string rolle) =>
         Jetzt < schichtende && FreiePersonalIds(rolle).Count > 0 && FreieArbeitsplatzIds(rolle).Count > 0;
 
+    // Eine Patientenaufgabe anmelden und sofort pruefen, ob sie jetzt ausfuehrbar ist.
+    // Es gibt keinen Grenzwert wie Wechsel erst ab drei Patienten.
+    // Bereits reservierte Aufgaben werden durch neu eintreffende Aufgaben nicht unterbrochen.
     public PersonalAnforderung Anfordern(string rolle, int prioritaet = 0, int patientId = 0)
     {
         PersonalDefinition.PruefeRolle(rolle);
@@ -70,11 +81,15 @@ public sealed class PersonalRollenPool
         return anforderung;
     }
 
+    // Beispiel S1 mit Schwester/Rezeption: beide Listen erhalten dieselbe Referenz.
+    // Die Person wird dadurch nicht verdoppelt und laeuft physisch nirgends hin.
     private void Einreihen(PersonalLaufzeit person)
     {
         foreach (string rolle in person.Definition.Qualifikationen) freie[rolle].AddLast(person);
     }
 
+    // Entscheidung 1: Welche wartende Aufgabenrolle hat Vorrang? Arzt, Schwester, Rezeption.
+    // Dieser Rang ist keine Bevorzugung der Stammrolle einer einzelnen Person.
     private static int Rollenrang(string rolle) => rolle switch
     {
         "Arzt" => 0,
@@ -83,6 +98,10 @@ public sealed class PersonalRollenPool
         _ => throw new ArgumentException("Unbekannte Rolle: " + rolle)
     };
 
+    // Entscheidungskette: Aufgabenrolle -> Patientenprioritaet -> Anforderungsreihenfolge.
+    // Danach geeignete freie Person waehlen: passende Stammrolle zuerst,
+    // danach weniger erlaubte Rollen und bei Gleichstand FIFO der freien Personen.
+    // Nicht ausfuehrbare Aufgaben werden uebersprungen; andere passende Aufgaben koennen parallel starten.
     private void Zuweisen()
     {
         if (Jetzt >= schichtende) return;
@@ -91,13 +110,20 @@ public sealed class PersonalRollenPool
         foreach (var anforderung in wartend.OrderBy(a => Rollenrang(a.Rolle))
             .ThenBy(a => a.Prioritaet).ThenBy(a => a.Nummer).ToArray())
         {
-            // Spezialisiertes Personal zuerst, um vielseitiges Personal verfuegbar
-            // zu halten. Stabiles OrderBy erhaelt FIFO bei gleicher Faehigkeitenzahl.
+            // Zuerst Personal mit der Stammrolle der Aufgabe. Ist niemand frei, darf
+            // anderes qualifiziertes Personal aushelfen. Innerhalb beider Gruppen gilt:
+            // weniger erlaubte Rollen zuerst, bei Gleichstand FIFO (stabile Sortierung).
+            // Die Stammrolle ist nur eine Bevorzugung, keine feste Bindung und kein Rueckruf.
             var person = freie[anforderung.Rolle]
-                .OrderBy(p => p.Definition.Qualifikationen.Count).FirstOrDefault();
+                .OrderBy(p => p.Definition.Stammrolle == anforderung.Rolle ? 0 : 1)
+                .ThenBy(p => p.Definition.Qualifikationen.Count).FirstOrDefault();
             var plaetze = plan.Arbeitsplaetze.Where(p => p.Rolle == anforderung.Rolle && !belegtePlaetze.Contains(p.Id)).ToArray();
             if (person is null || plaetze.Length == 0) continue;
+            // Den Arbeitsplatz mit eigenem, reproduzierbar gesetztem Zufallsgenerator waehlen.
+            // Die Auswahl verbraucht dadurch keine Zufallszahlen fuer Patienten oder Behandlungsdauern.
             var platz = plaetze[zufall.Next(plaetze.Length)];
+            // Sofort aus ALLEN Idle-Listen entfernen, bevor die Zuweisung gemeldet wird.
+            // SimSharp verarbeitet diesen Block ohne yield; keine zweite Aufgabe kann die Person dazwischen buchen.
             foreach (string rolle in person.Definition.Qualifikationen) freie[rolle].Remove(person);
             wartend.Remove(anforderung);
             belegtePlaetze.Add(platz.Id);
@@ -112,6 +138,8 @@ public sealed class PersonalRollenPool
             for (int i = 1; i < person.Wegpunkte.Count; i++)
                 meter += PersonalEinsatzplan.Abstand(person.Wegpunkte[i - 1], person.Wegpunkte[i]);
             person.AbfahrtMinute = Jetzt;
+            // Einheiten: Meter / (Meter pro Sekunde) ergibt Sekunden; /60 ergibt Modellminuten.
+            // Bis zur Ankunft bleibt die Person fuer alle anderen Rollen gesperrt.
             person.AnkunftMinute = Jetzt + meter / plan.MeterProSekunde / 60.0;
             person.Zustand = meter > 0.000001 ? PersonalStatus.Unterwegs : PersonalStatus.Beschaeftigt;
             anforderung.Ereignis.Succeed();
@@ -126,6 +154,8 @@ public sealed class PersonalRollenPool
         AnkunftAbschliessen(anforderung);
     }
 
+    // Erst hier wird das Ziel zum neuen Standort. Eine Aufgabe wartet gegebenenfalls
+    // anschliessend noch auf den Patienten. Ein unterwegs erfolgter Abbruch wird jetzt freigegeben.
     private void AnkunftAbschliessen(PersonalAnforderung anforderung)
     {
         var person = anforderung.Mitarbeiter!;
@@ -148,6 +178,9 @@ public sealed class PersonalRollenPool
         person.PatientId = null;
         person.Aufgabe = null;
         person.Ziel = null;
+        // Kein Rueckweg zur Stammrolle: Der letzte Standort bleibt erhalten.
+        // Alle erlaubten Idle-Listen wieder fuellen und vorhandene wartende Aufgaben sofort pruefen.
+        // So funktioniert der Wechsel auch ohne einen neu eintreffenden Patienten.
         Einreihen(person);
         Zuweisen();
     }

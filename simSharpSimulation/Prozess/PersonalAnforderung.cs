@@ -7,6 +7,9 @@ namespace simSharpSimulation;
 public sealed class PersonalAnforderung : IDisposable
 {
     private readonly PersonalRollenPool pool;
+    // ROLLENWECHSEL - Zwei getrennte Ereignisse: Ereignis bedeutet, dass Personal und
+    // Arbeitsplatz zugeteilt sind; Ankunft bedeutet, dass der Personalweg abgeschlossen ist.
+    // Die Behandlung darf nicht schon beim ersten dieser Ereignisse beginnen.
     public Event Ereignis { get; }
     public Event Ankunft { get; }
     public string Rolle { get; }
@@ -16,6 +19,8 @@ public sealed class PersonalAnforderung : IDisposable
     public bool IstFreigegeben { get; private set; }
     public int PatientId { get; }
     internal bool RueckgabeErfolgt { get; set; }
+    // Patientenprioritaet innerhalb einer Rolle; kleinere Zahl kommt zuerst.
+    // Nummer ist die fortlaufende Anforderungsreihenfolge und loest Gleichstaende auf.
     internal int Prioritaet { get; }
     internal long Nummer { get; }
 
@@ -30,6 +35,8 @@ public sealed class PersonalAnforderung : IDisposable
         PatientId = patientId;
     }
 
+    // using gibt die Reservierung auch bei Abbruch zurueck. Mehrfaches Dispose ist harmlos.
+    // Laeuft die Person noch, merkt sich der Pool den Abbruch und gibt sie erst bei Ankunft frei.
     public void Dispose()
     {
         if (IstFreigegeben) return;

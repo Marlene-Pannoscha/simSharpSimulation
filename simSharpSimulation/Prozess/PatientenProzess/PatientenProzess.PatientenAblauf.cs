@@ -18,6 +18,9 @@ namespace simSharpSimulation
         - Terminpatienten warten im Schnitt kürzer über kürzere Wartezimmerdauer.
         - Patienten ohne Termin warten im Schnitt länger, laufen aber parallel weiter.
         */
+        // ROLLENWECHSEL - Der Patient durchlaeuft weiterhin dieselben fachlichen Stationen.
+        // Alle vier Stationsaufrufe (auch die zweite Rezeption) erhalten denselben Personalpool.
+        // Die Phasen fordern eine Aufgabe an; hier wird keine Person von Hand auf eine andere Rolle gesetzt.
         private IEnumerable<Event> Patient(
             Simulation env,
             int patientId,
@@ -512,6 +515,8 @@ namespace simSharpSimulation
             }
 
             daten.LogEvent(AktuelleSimulationszeitMinuten(env), "benoetigt_schwester_vorbereitung", patientId);
+            // Im gemeinsamen Betrieb bedeutet frei: passende Person UND Arbeitsplatz verfuegbar.
+            // Das ist nur eine momentane Abfrage, keine Reservierung. Die verbindliche Zuteilung folgt in der Phase.
             bool direktZurSchwester = Personalpool?.IstVerfuegbar("Schwester") ?? schwestern.IstFrei;
             daten.LogEvent(AktuelleSimulationszeitMinuten(env), direktZurSchwester ? "schwester_frei" : "schwester_nicht_frei", patientId);
             return direktZurSchwester;
