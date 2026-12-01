@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace simSharpSimulation
 {
     // ROLLENWECHSEL - Nachricht vom Simulationskern an Darstellung und Auswertung.
@@ -13,8 +15,8 @@ namespace simSharpSimulation
         int? ArztId,
         int? SchwesterId,
         double BewegungsdauerMinuten = 0,
-        string? PersonalId = null,
-        string? ArbeitsplatzId = null,
-        string? PersonalRolle = null
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PersonalId = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ArbeitsplatzId = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PersonalRolle = null
     );
 }
