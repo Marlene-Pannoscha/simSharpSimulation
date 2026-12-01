@@ -118,7 +118,8 @@ internal sealed class SimulationSocket(WebSocket socket, ILogger logger)
                         runCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                         clock = new SimulationClock(speed);
                         var runId = Guid.NewGuid();
-                        Publish(new { type = "started", sessionId, runId, speed, dayIndex = 0 });
+                        var (oeffnungsdauer, laufdauer) = LiveSimulation.ZeithorizontLesen();
+                        Publish(new { type = "started", sessionId, runId, speed, dayIndex = 0, oeffnungsdauer, laufdauer });
                         var token = runCancellation.Token;
                         simulation = Task.Run(() => SimulateAsync(runId, speed, token), CancellationToken.None);
                         break;

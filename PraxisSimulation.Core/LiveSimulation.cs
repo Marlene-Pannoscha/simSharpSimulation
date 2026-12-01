@@ -11,6 +11,13 @@ public static class LiveSimulation
         return true;
     });
 
+    public static (double Oeffnungsdauer, double Laufdauer) ZeithorizontLesen()
+    {
+        _ = Configuration.Value;
+        double oeffnungsdauer = SimulationKonfiguration.SIMULATIONSDAUER;
+        return (oeffnungsdauer, oeffnungsdauer + SimulationKonfiguration.NACHLAUF_MINUTEN);
+    }
+
     public static async Task RunAsync(Action<SimulationLiveEvent> publish,
         double simulatedSecondsPerSecond, CancellationToken cancellationToken,
         SimulationClock? simulationClock = null, Action<double, double>? publishClock = null)
