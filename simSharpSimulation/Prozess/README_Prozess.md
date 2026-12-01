@@ -4,7 +4,7 @@ Diese Datei dokumentiert die Ablauf- und Prognoselogik im Ordner `simSharpSimula
 
 ## Überblick
 
-Der Prozessbereich ist in zwei Ebenen aufgeteilt:
+Der Prozessbereich ist nach Verantwortung gegliedert:
 
 - `PatientenGenerator.cs` erzeugt die Patientenankünfte eines Tages.
 - der Unterordner `PatientenProzess/` enthält die aufgeteilte `partial class PatientenProzess`.
@@ -12,6 +12,15 @@ Der Prozessbereich ist in zwei Ebenen aufgeteilt:
 - `BehandlungsPhaseErgebnis.cs` dient als einfacher Rückkanal, damit eine Phase dem Hauptprozess melden kann, dass der Patient die Klinik bereits verlassen hat.
 
 Die Prognoselogik sitzt aktuell zentral im Unterordner `PatientenProzess/`, fachlich aber weiterhin in derselben Klasse `PatientenProzess`. Die Stationsklassen berechnen selbst keine Prognosen, sondern schließen nur offene Prognoseprüfungen, wenn ein Patient wegen Feierabend die Klinik verlassen muss.
+
+## Personalverwaltung
+
+Die [Personalverwaltung](Personal/README.md) liegt unter Personal/. PersonalRollenPool,
+PersonalLaufzeit und PersonalAnforderung bilden den neuen rollenuebergreifenden Ablauf.
+Personal/FesteRollen/ enthaelt die weiterhin benoetigten rollenfesten Pools und
+deren gemeinsame Implementierung MitarbeiterPool. Die Klassen sind fachlich
+verschieden und werden deshalb nicht zu einer einzigen Poolklasse zusammengelegt.
+DynamischePersonalPhase.cs bleibt als Stationsablauf neben den anderen Phasen.
 
 ## Dateien und Verantwortung
 
@@ -332,9 +341,12 @@ Wenn die Prozesslogik weiterentwickelt wird, sind diese nächsten Schritte sinnv
 
 ## Gemeinsame technische Bausteine
 
-- `MitarbeiterPool.cs` kapselt die gemeinsame PriorityResource und die FIFO-Verwaltung freier Mitarbeiter-IDs. `BeweglicherArztPool` und `BeweglicherSchwesterPool` behalten ihre bisherigen oeffentlichen Schnittstellen und delegieren an diesen Baustein.
+- `Personal/FesteRollen/MitarbeiterPool.cs` kapselt die gemeinsame PriorityResource und die FIFO-Verwaltung freier Mitarbeiter-IDs. `BeweglicherArztPool` und `BeweglicherSchwesterPool` behalten ihre bisherigen oeffentlichen Schnittstellen und delegieren an diesen Baustein.
 - `SimulationsHelfer.cs` vereinheitlicht Simulationszeit in Minuten, Patientenprioritaeten, Warten bis zum Schichtende und die Freigabe verarbeiteter Anforderungen.
 - Der Reflection-Zugriff auf die interne SimSharp-Warteschlange liegt ausschliesslich im Mitarbeiterpool. Bei einem SimSharp-Update muss dieser Zugriff geprueft werden.
 - Lokale Zeitwerte tragen nach Moeglichkeit die Einheit im Namen; Ressourcenanforderungen werden als `mitarbeiterAnforderung`, `raumAnforderung` oder `rezeptionsAnforderung` bezeichnet. Die Namen der Trace-Ereignisse bleiben fuer bestehende Auswertungen unveraendert.
 
-Die Zusammenfassung der Hilfen veraendert keine Ressourcenlebensdauer: Arzt- und Schwesterzimmer werden weiterhin vor Bewegung und Behandlung freigegeben; die Mitarbeiteranforderung bleibt bis zum Behandlungsende bestehen. Nur bereits verarbeitete Mitarbeiter- und Raumforderungen werden freigegeben. Die Rezeption behaelt ihre bisherige `using`-Freigabe bei.
+Im bisherigen rollenfesten Ablauf gilt weiterhin: Arzt- und Schwesterzimmer werden weiterhin vor Bewegung und Behandlung freigegeben; die Mitarbeiteranforderung bleibt bis zum Behandlungsende bestehen. Nur bereits verarbeitete Mitarbeiter- und Raumforderungen werden freigegeben. Die Rezeption behaelt ihre bisherige `using`-Freigabe bei.
+
+Im neuen Ablauf reserviert PersonalRollenPool die konkrete Person und den konkreten
+Arbeitsplatz dagegen gemeinsam bis zum Aufgabenende, auch waehrend eines Weges.

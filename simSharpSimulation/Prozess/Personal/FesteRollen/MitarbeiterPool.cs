@@ -4,6 +4,9 @@ using System.Reflection;
 
 namespace simSharpSimulation
 {
+    // Gemeinsame Implementierung der rollenfesten Arzt-/Schwester-Pools.
+    // Die beiden Huellen teilen diesen Code, besitzen aber getrennte Poolinstanzen.
+    // Rollenuebergreifende Reservierungen gehoeren ausschliesslich zum PersonalRollenPool.
     internal sealed class MitarbeiterPool
     {
         // SimSharp stellt die Laenge der PriorityResource-Warteschlange nicht oeffentlich bereit.

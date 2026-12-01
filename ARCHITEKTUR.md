@@ -47,6 +47,14 @@ simSharpSimulation/
 |   |   |-- SchwesterPhase.cs
 |   |   |-- ArztPhase.cs
 |   |   |-- BehandlungsPhaseErgebnis.cs
+|   |   |-- Personal/
+|   |   |   |-- PersonalRollenPool.cs
+|   |   |   |-- PersonalLaufzeit.cs
+|   |   |   |-- PersonalAnforderung.cs
+|   |   |   |-- FesteRollen/
+|   |   |       |-- MitarbeiterPool.cs
+|   |   |       |-- BeweglicherArztPool.cs
+|   |   |       |-- BeweglicherSchwesterPool.cs
 |   |   |-- PatientenProzess/
 |   |       |-- PatientenProzess.cs
 |   |       |-- PatientenProzess.PatientenAblauf.cs
@@ -139,8 +147,8 @@ Die fachlichen Parameter liegen im Ordner `Ressourcen`.
 Die Offline-Anbindung uebergibt einen [PersonalEinsatzplan](./simSharpSimulation/Ressourcen/PersonalEinsatzplan.cs)
 mit genau den eingestellten Personen, den Arbeitsplaetzen, Startstandorten und geometrischen Wegen.
 Zusaetzliche Eintraege in personal.json bleiben Vorlagen, solange sie nicht eingestellt sind.
-Jeder Simulationstag erzeugt einen eigenen [PersonalRollenPool](./simSharpSimulation/Prozess/PersonalRollenPool.cs).
-Der [PersonalLaufzeit-Zustand](./simSharpSimulation/Prozess/PersonalLaufzeit.cs) enthaelt Rolle, Aufgabe,
+Jeder Simulationstag erzeugt einen eigenen [PersonalRollenPool](./simSharpSimulation/Prozess/Personal/PersonalRollenPool.cs).
+Der [PersonalLaufzeit-Zustand](./simSharpSimulation/Prozess/Personal/PersonalLaufzeit.cs) enthaelt Rolle, Aufgabe,
 Patient, Standort, Ziel und die Zustaende Frei, Unterwegs oder Beschaeftigt.
 
 Die [DynamischePersonalPhase](./simSharpSimulation/Prozess/DynamischePersonalPhase.cs) wird im

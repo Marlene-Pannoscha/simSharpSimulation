@@ -2,13 +2,16 @@ using SimSharp;
 
 namespace simSharpSimulation
 {
-    public sealed class BeweglicherArztPool
+    // Rollenfester bisheriger Ablauf: duenne oeffentliche Huelle um MitarbeiterPool.
+    // Keine individuellen Qualifikationen und kein Wechsel zwischen Rollen.
+    // Der neue Offline-Ablauf mit Einsatzplan verwendet stattdessen PersonalRollenPool.
+    public sealed class BeweglicherSchwesterPool
     {
         private readonly MitarbeiterPool mitarbeiterPool;
 
-        public BeweglicherArztPool(Simulation env, int anzahlAerzte)
+        public BeweglicherSchwesterPool(Simulation env, int anzahlSchwestern)
         {
-            mitarbeiterPool = new MitarbeiterPool(env, anzahlAerzte);
+            mitarbeiterPool = new MitarbeiterPool(env, anzahlSchwestern);
         }
 
         public int Anzahl => mitarbeiterPool.Anzahl;
@@ -32,9 +35,9 @@ namespace simSharpSimulation
             return mitarbeiterPool.UebernehmeFreienMitarbeiter();
         }
 
-        public void GibMitarbeiterZurueck(int arztId)
+        public void GibMitarbeiterZurueck(int schwesterId)
         {
-            mitarbeiterPool.GibMitarbeiterZurueck(arztId);
+            mitarbeiterPool.GibMitarbeiterZurueck(schwesterId);
         }
     }
 }

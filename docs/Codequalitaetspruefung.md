@@ -31,9 +31,9 @@ Die Pruefung betrachtet Verantwortlichkeiten, Benennung, Wiederholungen, ungenut
 | [simSharpSimulation/Program.cs](../simSharpSimulation/Program.cs) | Diagrammerzeugung und Exporte getrennt; ungenutzte Hilfsmethoden entfernt. |
 | [simSharpSimulation/Prozess/ArztPhase.cs](../simSharpSimulation/Prozess/ArztPhase.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/Prozess/BehandlungsPhaseErgebnis.cs](../simSharpSimulation/Prozess/BehandlungsPhaseErgebnis.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Prozess/BeweglicherArztPool.cs](../simSharpSimulation/Prozess/BeweglicherArztPool.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Prozess/BeweglicherSchwesterPool.cs](../simSharpSimulation/Prozess/BeweglicherSchwesterPool.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Prozess/MitarbeiterPool.cs](../simSharpSimulation/Prozess/MitarbeiterPool.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
+| [simSharpSimulation/Prozess/Personal/FesteRollen/BeweglicherArztPool.cs](../simSharpSimulation/Prozess/Personal/FesteRollen/BeweglicherArztPool.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
+| [simSharpSimulation/Prozess/Personal/FesteRollen/BeweglicherSchwesterPool.cs](../simSharpSimulation/Prozess/Personal/FesteRollen/BeweglicherSchwesterPool.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
+| [simSharpSimulation/Prozess/Personal/FesteRollen/MitarbeiterPool.cs](../simSharpSimulation/Prozess/Personal/FesteRollen/MitarbeiterPool.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/Prozess/PatientenGenerator.cs](../simSharpSimulation/Prozess/PatientenGenerator.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/Prozess/PatientenProzess/PatientenProzess.Helfer.cs](../simSharpSimulation/Prozess/PatientenProzess/PatientenProzess.Helfer.cs) | Vorhandenen Typkonfigurationszugriff wiederverwendet. |
 | [simSharpSimulation/Prozess/PatientenProzess/PatientenProzess.PatientenAblauf.cs](../simSharpSimulation/Prozess/PatientenProzess/PatientenProzess.PatientenAblauf.cs) | Aufruf der Restzeitschaetzung ohne ungenutzten Parameter angepasst. |
