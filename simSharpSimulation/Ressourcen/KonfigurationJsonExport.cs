@@ -14,6 +14,7 @@ namespace simSharpSimulation
         };
 
         public static FinanzKonfigurationJson Finanzen { get; private set; } = new();
+        public static IReadOnlyList<PersonalDefinition> Personal { get; private set; } = Array.Empty<PersonalDefinition>();
 
         // Hilfszugang: berechnete Mietkosten pro Tag auf Basis der Raumflaechen.
         public static double MietkostenProTag => Finanzen.Fixkosten.BerechneMietkostenProTag();
@@ -35,6 +36,10 @@ namespace simSharpSimulation
                     t.BehandlungszeitSchwester, t.VariationskoeffizientSchwester))
                 .ToArray();
 
+            // ROLLENWECHSEL - Vorlagen gemeinsam mit den uebrigen Ressourcen laden und pruefen.
+            // Die folgenden Anzahl-Werte bestimmen weiterhin die Standardbesetzung (1/1/2),
+            // nicht die Summe aller in der Personal-JSON vorhandenen Vorlagen.
+            var personal = PersonalKonfiguration.Laden(Path.Combine(zielOrdner, "personal.json"));
             ArztKonfiguration.ANZAHL_AERZTE = arzt.AnzahlAerzte;
             ArztKonfiguration.MITTLERE_BEHANDLUNGSDAUER = arzt.MittlereBehandlungsdauer;
 
@@ -70,6 +75,8 @@ namespace simSharpSimulation
             SimulationKonfiguration.BEWEGUNGSZEIT_REZEPTION_ZUM_AUSGANG_SEKUNDEN = simulation.BewegungszeitRezeptionZumAusgangSekunden;
 
             Finanzen = finanzen;
+            // Erst nach erfolgreichem Laden die geprueften Vorlagen fuer die Anwendung bereitstellen.
+            Personal = personal.Personen;
         }
 
         public static void LadeFinanzen() => Finanzen = LeseFinanzen(ErmittleRessourcenOrdner());
@@ -96,7 +103,7 @@ namespace simSharpSimulation
             }
         }
 
-        private static string ErmittleRessourcenOrdner()
+        internal static string ErmittleRessourcenOrdner()
         {
             string ausgabeRessourcen = Path.Combine(AppContext.BaseDirectory, "Ressourcen");
             if (Directory.Exists(ausgabeRessourcen))

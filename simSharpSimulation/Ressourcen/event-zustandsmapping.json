@@ -7,6 +7,7 @@
   "wartet_in_rezeption_warteschlange": { "von": "WARTET_REZEPTION", "zu": "WARTET_REZEPTION" },
   "rezeption_frei": { "von": "WARTET_REZEPTION", "zu": "WARTET_REZEPTION" },
   "rezeption_nicht_frei": { "von": "WARTET_REZEPTION", "zu": "WARTET_REZEPTION" },
+  "geht_zum_rezeptionsplatz": { "von": "WARTET_REZEPTION", "zu": "WARTET_REZEPTION" },
   "betritt_rezeption": { "von": "WARTET_REZEPTION", "zu": "IN_REZEPTION" },
   "startet_rezeption": { "von": "IN_REZEPTION", "zu": "IN_REZEPTION" },
   "beendet_rezeption": { "von": "IN_REZEPTION", "zu": "IN_KLINIK" },

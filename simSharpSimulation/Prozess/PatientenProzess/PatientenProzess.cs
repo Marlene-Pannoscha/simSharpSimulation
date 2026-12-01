@@ -9,12 +9,23 @@ namespace simSharpSimulation
         private static readonly DateTime ErsterSimulationstag = new(2000, 1, 3);
         private const int PatientenIdAbstandProTag = 10_000;
         private readonly Random rnd;
+        private readonly int personalSeed;
+        // ROLLENWECHSEL - Eingabeplan bleibt konstant; Personalpool entsteht fuer jeden Tag neu.
+        // null bedeutet bisherigen Ablauf. Ein Plan schaltet den gemeinsamen Personalbetrieb ein.
+        private readonly PersonalEinsatzplan? personalEinsatzplan;
+        public PersonalRollenPool? Personalpool { get; private set; }
         private readonly SimulationsDaten daten;
 
-        public PatientenProzess(int randomSeed, SimulationsDaten daten)
+        // Schritt P1: Vorbereitung (Konstruktor)
+        // Erhält einen Startwert für den Zufallsgenerator und ein Objekt zum Speichern der Ergebnisse.
+        public PatientenProzess(int randomSeed, SimulationsDaten daten) : this(randomSeed, daten, null) { }
+
+        public PatientenProzess(int randomSeed, SimulationsDaten daten, PersonalEinsatzplan? personalEinsatzplan)
         {
             rnd = new Random(randomSeed);
             this.daten = daten;
+            this.personalEinsatzplan = personalEinsatzplan;
+            personalSeed = randomSeed;
         }
 
         public void FuehreAus(int arbeitstage = 30)
@@ -44,7 +55,9 @@ namespace simSharpSimulation
                     RezeptionKonfiguration.ANZAHL_REZEPTIONISTEN,
                     raeume.AnzahlBehandlungsraeumeArzt,
                     raeume.AnzahlBehandlungsraeumeSchwester);
-                var ablauf = new PatientenTagesablauf(rnd, daten, ressourcen);
+                Personalpool = personalEinsatzplan is null ? null : new PersonalRollenPool(
+                    env, personalEinsatzplan, unchecked(personalSeed * 397 + tag), SimulationKonfiguration.SIMULATIONSDAUER);
+                var ablauf = new PatientenTagesablauf(rnd, daten, ressourcen, Personalpool);
                 env.Process(ablauf.Aufnahme.PlaneAufnahmeprognose(env));
                 int erstePatientId = (tag * PatientenIdAbstandProTag) + 1;
                 env.Process(PatientenGenerator.Generiere(env, rnd, daten, erstePatientId,

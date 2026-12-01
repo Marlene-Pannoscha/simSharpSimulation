@@ -15,7 +15,8 @@ namespace simSharpSimulation
 
         internal static (string Trace, SimulationLiveEvent LiveEvent) Erzeuge(
             double zeit, string eventTyp, int patientId, int? arztId, int? schwesterId,
-            double bewegungsdauerMinuten)
+            double bewegungsdauerMinuten, string? personalId = null,
+            string? arbeitsplatzId = null, string? personalRolle = null)
         {
             var (vonZustand, zuZustand) = ErmittleZustandswechsel(eventTyp);
             string zeitText = zeit.ToString("000.00", CultureInfo.InvariantCulture);
@@ -23,7 +24,7 @@ namespace simSharpSimulation
             string schwesterIdText = schwesterId.HasValue ? schwesterId.Value.ToString() : "";
             string traceEintrag = $"{zeitText};{eventTyp};{vonZustand};{zuZustand};{patientId};{arztIdText};{schwesterIdText}";
             var liveEvent = new SimulationLiveEvent(zeit, eventTyp, patientId, vonZustand, zuZustand,
-                arztId, schwesterId, bewegungsdauerMinuten);
+                arztId, schwesterId, bewegungsdauerMinuten, personalId, arbeitsplatzId, personalRolle);
             return (traceEintrag, liveEvent);
         }
 

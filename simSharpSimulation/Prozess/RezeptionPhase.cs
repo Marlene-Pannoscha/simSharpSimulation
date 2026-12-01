@@ -23,8 +23,21 @@ namespace simSharpSimulation
             double behandlungsdauer,
             SimulationsDaten daten,
             BehandlungsPhaseErgebnis ergebnis,
-            PrognoseRessourcenStatus prognoseStatus)
+            PrognoseRessourcenStatus prognoseStatus, PersonalRollenPool? personalpool = null)
         {
+            // ROLLENWECHSEL - Mit Einsatzplan nutzt die Rezeption-Phase denselben Pool wie alle
+            // anderen Stationen. Eine Person mit mehreren Faehigkeiten darf nur einmal reserviert sein.
+            // Ohne Pool bleibt der darunterliegende bisherige Ablauf fuer aeltere Aufrufer erhalten.
+            if (personalpool is not null)
+            {
+                foreach (Event ev in DynamischePersonalPhase.Durchlaufe(
+                    env, patientId, "Rezeption", personalpool, PatientenTyp.Mittel, ankunftszeit, hatTermin,
+                    TimeSpan.FromSeconds(SimulationKonfiguration.BEWEGUNGSZEIT_INNERHALB_KLINIK_SEKUNDEN),
+                    wegZumAusgang, behandlungsdauer, daten, ergebnis, prognoseStatus, behandlungBereitsFertig))
+                    yield return ev;
+                yield break;
+            }
+
             double schichtEndeMinuten = SimulationKonfiguration.SIMULATIONSDAUER;
             double jetztMinuten = AktuelleSimulationszeitMinuten(env);
 

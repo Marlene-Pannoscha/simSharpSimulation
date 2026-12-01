@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "personal": [
+    {"id": "R1", "stammrolle": "Rezeption", "qualifikationen": ["Rezeption", "Schwester"], "einsatzrolle": "Rezeption", "modell": "Rezeption"},
+    {"id": "S1", "stammrolle": "Schwester", "qualifikationen": ["Schwester", "Rezeption"], "einsatzrolle": "Schwester", "modell": "Schwester"},
+    {"id": "S2", "stammrolle": "Schwester", "qualifikationen": ["Schwester"], "einsatzrolle": "Schwester", "modell": "Schwester"},
+    {"id": "S3", "stammrolle": "Schwester", "qualifikationen": ["Schwester", "Rezeption"], "einsatzrolle": "Schwester", "modell": "Schwester"},
+    {"id": "A1", "stammrolle": "Arzt", "qualifikationen": ["Arzt", "Schwester"], "einsatzrolle": "Arzt", "modell": "Arzt"},
+    {"id": "A2", "stammrolle": "Arzt", "qualifikationen": ["Arzt"], "einsatzrolle": "Arzt", "modell": "Arzt"}
+  ]
+}

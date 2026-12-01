@@ -19,8 +19,20 @@ namespace simSharpSimulation
             Resource arztzimmer,
             SimulationsDaten daten,
             BehandlungsPhaseErgebnis ergebnis,
-            PrognoseRessourcenStatus prognoseStatus)
+            PrognoseRessourcenStatus prognoseStatus, PersonalRollenPool? personalpool = null)
         {
+            // ROLLENWECHSEL - Mit Einsatzplan nutzt die Arzt-Phase denselben Pool wie alle
+            // anderen Stationen. Eine Person mit mehreren Faehigkeiten darf nur einmal reserviert sein.
+            // Ohne Pool bleibt der darunterliegende bisherige Ablauf fuer aeltere Aufrufer erhalten.
+            if (personalpool is not null)
+            {
+                foreach (Event ev in DynamischePersonalPhase.Durchlaufe(
+                    env, patientId, "Arzt", personalpool, patientenTyp, ankunftszeit, hatTermin,
+                    interneBewegungsdauer, interneBewegungsdauer, behandlungsdauer, daten, ergebnis, prognoseStatus))
+                    yield return ev;
+                yield break;
+            }
+
             double schichtEndeMinuten = SimulationKonfiguration.SIMULATIONSDAUER;
             double jetztMinuten = AktuelleSimulationszeitMinuten(env);
             int prioritaet = ErmittlePatientenPrioritaet(patientenTyp);
