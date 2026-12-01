@@ -23,8 +23,18 @@ namespace simSharpSimulation
             double behandlungsdauer,
             SimulationsDaten daten,
             BehandlungsPhaseErgebnis ergebnis,
-            PrognoseRessourcenStatus prognoseStatus)
+            PrognoseRessourcenStatus prognoseStatus, PersonalRollenPool? personalpool = null)
         {
+            if (personalpool is not null)
+            {
+                foreach (Event ev in DynamischePersonalPhase.Durchlaufe(
+                    env, patientId, "Rezeption", personalpool, PatientenTyp.Mittel, ankunftszeit, hatTermin,
+                    TimeSpan.FromSeconds(SimulationKonfiguration.BEWEGUNGSZEIT_INNERHALB_KLINIK_SEKUNDEN),
+                    wegZumAusgang, behandlungsdauer, daten, ergebnis, prognoseStatus, behandlungBereitsFertig))
+                    yield return ev;
+                yield break;
+            }
+
             double schichtEndeMinuten = SimulationKonfiguration.SIMULATIONSDAUER;
             double jetztMinuten = AktuelleSimulationszeitMinuten(env);
 

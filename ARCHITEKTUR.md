@@ -39,10 +39,7 @@ simSharpSimulation/
 |   |-- Ressourcen/
 |   |   |-- KonfigurationJsonExport.cs
 |   |   |-- PatientenKonfiguration.cs
-|   |   |-- RezeptionKonfiguration.cs
-|   |   |-- SchwesterKonfiguration.cs
-|   |   |-- ArztKonfiguration.cs
-|   |   |-- Personen.cs
+|   |   |-- PersonalRessourcenKonfiguration.cs
 |   |-- Prozess/
 |   |   |-- README_Prozess.md
 |   |   |-- PatientenGenerator.cs
@@ -135,7 +132,30 @@ Die fachlichen Parameter liegen im Ordner `Ressourcen`.
 - `KonfigurationJsonExport.cs` laedt JSON-Dateien und uebertraegt Werte in die statischen Konfigurationen.
 - `SimulationKonfiguration.cs` enthaelt globale Simulationswerte wie Seed, Tagesdauer und Wegezeiten.
 - `PatientenKonfiguration.cs` enthaelt Ankunftsverteilung, Patiententypen, Terminanteile und Wartezimmerannahmen.
-- `RezeptionKonfiguration.cs`, `SchwesterKonfiguration.cs`, `ArztKonfiguration.cs` enthalten Kapazitaeten und Servicezeiten.
+- [PersonalRessourcenKonfiguration.cs](./simSharpSimulation/Ressourcen/PersonalRessourcenKonfiguration.cs) enthaelt die bisherigen Klassen ArztKonfiguration, SchwesterKonfiguration und RezeptionKonfiguration mit unveraenderten Kapazitaeten und Servicezeiten. Die ungenutzte Basisklasse PersonenKonfiguration wurde entfernt.
+
+### Offline-Personalrollen in Godot
+
+Die Offline-Anbindung uebergibt einen [PersonalEinsatzplan](./simSharpSimulation/Ressourcen/PersonalEinsatzplan.cs)
+mit genau den eingestellten Personen, den Arbeitsplaetzen, Startstandorten und geometrischen Wegen.
+Zusaetzliche Eintraege in personal.json bleiben Vorlagen, solange sie nicht eingestellt sind.
+Jeder Simulationstag erzeugt einen eigenen [PersonalRollenPool](./simSharpSimulation/Prozess/PersonalRollenPool.cs).
+Der [PersonalLaufzeit-Zustand](./simSharpSimulation/Prozess/PersonalLaufzeit.cs) enthaelt Rolle, Aufgabe,
+Patient, Standort, Ziel und die Zustaende Frei, Unterwegs oder Beschaeftigt.
+
+Die [DynamischePersonalPhase](./simSharpSimulation/Prozess/DynamischePersonalPhase.cs) wird im
+Offline-Lauf von Rezeption-, Schwester- und Arztphase verwendet. Eine Aufgabe reserviert eine
+qualifizierte Person und einen zufaellig gewaehlten freien passenden Arbeitsplatz gemeinsam.
+Die Reservierung bleibt bis nach Weg und Behandlung erhalten; bei Abbruch waehrend eines Weges
+erst bis zur Ankunft. Freie Personen bleiben an ihrem letzten Standort und stehen in allen
+qualifizierten Idle Queues. Die Auswahl hat keine Sonderregel fuer bestimmte Personal-IDs.
+
+Wege werden aus dem vorhandenen Layout als Daten uebergeben; eine manuelle Wegematrix ist optional.
+Der Kern berechnet die Zeit aus Weglaenge und Gehgeschwindigkeit (Vorgabe 1,2 m/s).
+Godot liest Momentaufnahmen und zeichnet die vom Kern bestimmten Positionen.
+Personal- und Arbeitsplatz-IDs stehen zusaetzlich in den Live-Ereignissen.
+Die separate Zufallsfolge fuer Arbeitsplaetze erhaelt reproduzierbare Laeufe mit gleichem Seed.
+Das bestehende Prognosemodell mit getrennten Rollenkapazitaeten bleibt eine Naeherung.
 
 Im WPF-Fenster koennen mehrere Werte zur Laufzeit angepasst werden:
 

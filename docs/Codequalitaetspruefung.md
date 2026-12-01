@@ -43,12 +43,9 @@ Die Pruefung betrachtet Verantwortlichkeiten, Benennung, Wiederholungen, ungenut
 | [simSharpSimulation/Prozess/RezeptionPhase.cs](../simSharpSimulation/Prozess/RezeptionPhase.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/Prozess/SchwesterPhase.cs](../simSharpSimulation/Prozess/SchwesterPhase.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/Prozess/SimulationsHelfer.cs](../simSharpSimulation/Prozess/SimulationsHelfer.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Ressourcen/ArztKonfiguration.cs](../simSharpSimulation/Ressourcen/ArztKonfiguration.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
+| [simSharpSimulation/Ressourcen/PersonalRessourcenKonfiguration.cs](../simSharpSimulation/Ressourcen/PersonalRessourcenKonfiguration.cs) | Nachtraeglich zusammengefuehrt: Arzt-, Schwester- und Rezeptionskonfiguration behalten ihre Klassennamen und Eigenschaften. Die ungenutzte Basisklasse PersonenKonfiguration wurde entfernt. |
 | [simSharpSimulation/Ressourcen/KonfigurationJsonExport.cs](../simSharpSimulation/Ressourcen/KonfigurationJsonExport.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/Ressourcen/PatientenKonfiguration.cs](../simSharpSimulation/Ressourcen/PatientenKonfiguration.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Ressourcen/Personen.cs](../simSharpSimulation/Ressourcen/Personen.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Ressourcen/RezeptionKonfiguration.cs](../simSharpSimulation/Ressourcen/RezeptionKonfiguration.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
-| [simSharpSimulation/Ressourcen/SchwesterKonfiguration.cs](../simSharpSimulation/Ressourcen/SchwesterKonfiguration.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/SimulationKonfiguration.cs](../simSharpSimulation/SimulationKonfiguration.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |
 | [simSharpSimulation/SimulationsDaten.cs](../simSharpSimulation/SimulationsDaten.cs) | Gemeinsame Pfadsuche verwendet; lokale Namen fuer Trace und Ist-Restzeit verdeutlicht. |
 | [simSharpSimulation/SimulationsTraceAuswertung.cs](../simSharpSimulation/SimulationsTraceAuswertung.cs) | Geprueft; fuer diese Bereinigung keine Aenderung erforderlich. |

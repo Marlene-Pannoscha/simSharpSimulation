@@ -9,6 +9,9 @@ namespace simSharpSimulation
     {
         private const double WahrscheinlichkeitNachArztZurRezeption = 0.6;
         private readonly Random rnd;
+        private readonly int personalSeed;
+        private readonly PersonalEinsatzplan? personalEinsatzplan;
+        public PersonalRollenPool? Personalpool { get; private set; }
         private readonly SimulationsDaten daten;
         private int? restAufnahmeplaetzeEineStundeVorSchliessung;
         private readonly Dictionary<int, AktiverPatientPrognose> aktivePatientenPrognosen = new();
@@ -20,10 +23,14 @@ namespace simSharpSimulation
 
         // Schritt P1: Vorbereitung (Konstruktor)
         // Erhält einen Startwert für den Zufallsgenerator und ein Objekt zum Speichern der Ergebnisse.
-        public PatientenProzess(int randomSeed, SimulationsDaten daten)
+        public PatientenProzess(int randomSeed, SimulationsDaten daten) : this(randomSeed, daten, null) { }
+
+        public PatientenProzess(int randomSeed, SimulationsDaten daten, PersonalEinsatzplan? personalEinsatzplan)
         {
             this.rnd = new Random(randomSeed);
             this.daten = daten;
+            this.personalEinsatzplan = personalEinsatzplan;
+            personalSeed = randomSeed;
         }
 
         // Schritt P2: Der Start
@@ -53,6 +60,8 @@ namespace simSharpSimulation
                 // Das Datum wird für jeden Durchlauf um 'tag' Tage erhöht.
                 var env = new Simulation(startDatum.AddDays(tag));
                 SetzeTageszustandZurueck();
+                Personalpool = personalEinsatzplan is null ? null : new PersonalRollenPool(
+                    env, personalEinsatzplan, unchecked(personalSeed * 397 + tag), SimulationKonfiguration.SIMULATIONSDAUER);
                 var aerzte = new BeweglicherArztPool(env, ArztKonfiguration.ANZAHL_AERZTE);
                 var schwestern = new BeweglicherSchwesterPool(env, SchwesterKonfiguration.ANZAHL_SCHWESTERN);
                 var rezeption = new Resource(env, capacity: RezeptionKonfiguration.ANZAHL_REZEPTIONISTEN);

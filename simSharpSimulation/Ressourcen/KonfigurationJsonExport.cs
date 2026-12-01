@@ -18,6 +18,7 @@ namespace simSharpSimulation
         };
 
         public static FinanzKonfigurationJson Finanzen { get; private set; } = new();
+        public static IReadOnlyList<PersonalDefinition> Personal { get; private set; } = Array.Empty<PersonalDefinition>();
 
         // Hilfszugang: berechnete Mietkosten pro Tag auf Basis der Raumflaechen.
         public static double MietkostenProTag => Finanzen.Fixkosten.BerechneMietkostenProTag();
@@ -30,6 +31,7 @@ namespace simSharpSimulation
                 throw new FileNotFoundException($"Konfigurationen fehlen im Ressourcenordner: {zielOrdner}");
             }
 
+            var personal = PersonalKonfiguration.Laden(Path.Combine(zielOrdner, "personal.json"));
             var arzt = LeseJson<ArztKonfigurationJson>(Path.Combine(zielOrdner, "arzt-konfiguration.json"));
             ArztKonfiguration.ANZAHL_AERZTE = arzt.AnzahlAerzte;
             ArztKonfiguration.MITTLERE_BEHANDLUNGSDAUER = arzt.MittlereBehandlungsdauer;
@@ -69,6 +71,7 @@ namespace simSharpSimulation
             SimulationKonfiguration.BEWEGUNGSZEIT_REZEPTION_ZUM_AUSGANG_SEKUNDEN = simulation.BewegungszeitRezeptionZumAusgangSekunden;
 
             LadeFinanzen();
+            Personal = personal.Personen;
         }
 
         public static void LadeFinanzen()
@@ -107,10 +110,11 @@ namespace simSharpSimulation
                 && File.Exists(Path.Combine(ordner, "rezeption-konfiguration.json"))
                 && File.Exists(Path.Combine(ordner, "patienten-konfiguration.json"))
                 && File.Exists(Path.Combine(ordner, "simulation-konfiguration.json"))
-                && File.Exists(Path.Combine(ordner, "finanz-konfiguration.json"));
+                && File.Exists(Path.Combine(ordner, "finanz-konfiguration.json"))
+                && File.Exists(Path.Combine(ordner, "personal.json"));
         }
 
-        private static string ErmittleRessourcenOrdner()
+        internal static string ErmittleRessourcenOrdner()
         {
             string ausgabeRessourcen = Path.Combine(AppContext.BaseDirectory, "Ressourcen");
             if (Directory.Exists(ausgabeRessourcen))

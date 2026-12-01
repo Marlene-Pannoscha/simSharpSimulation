@@ -8,6 +8,9 @@ namespace simSharpSimulation
         string ZuZustand,
         int? ArztId,
         int? SchwesterId,
-        double BewegungsdauerMinuten = 0
+        double BewegungsdauerMinuten = 0,
+        string? PersonalId = null,
+        string? ArbeitsplatzId = null,
+        string? PersonalRolle = null
     );
 }

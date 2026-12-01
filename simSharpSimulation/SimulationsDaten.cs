@@ -120,7 +120,8 @@ namespace simSharpSimulation
         /// "Zeit;EventTyp;VonZustand;ZuZustand;PatientId;ArztId;SchwesterId".
         /// </summary>
         public void LogEvent(double zeit, string eventTyp, int patientId, int? arztId = null, int? schwesterId = null,
-            double bewegungsdauerMinuten = 0)
+            double bewegungsdauerMinuten = 0, string? personalId = null,
+            string? arbeitsplatzId = null, string? personalRolle = null)
         {
             var (vonZustand, zuZustand) = ErmittleZustandswechsel(eventTyp);
             string zeitText = zeit.ToString("000.00", CultureInfo.InvariantCulture);
@@ -137,7 +138,7 @@ namespace simSharpSimulation
         zuZustand,
         arztId,
         schwesterId,
-        bewegungsdauerMinuten
+        bewegungsdauerMinuten, personalId, arbeitsplatzId, personalRolle
     )
 );
         }

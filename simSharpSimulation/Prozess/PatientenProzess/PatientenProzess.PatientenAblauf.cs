@@ -138,7 +138,7 @@ namespace simSharpSimulation
                 behandlungBereitsFertig: false,
                 wegZumAusgang: rezeptionZumAusgangDauer,
                 behandlungsdauer: ersteRezeptionsdauer,
-                daten: daten, ergebnis: ersteRezeptionErgebnis, prognoseStatus: rezeptionStatus))
+                daten: daten, ergebnis: ersteRezeptionErgebnis, prognoseStatus: rezeptionStatus, personalpool: Personalpool))
                 yield return ev;
 
             if (ersteRezeptionErgebnis.PatientHatKlinikVerlassen)
@@ -294,7 +294,7 @@ namespace simSharpSimulation
                     schwesterzimmer,
                     daten,
                     schwesterErgebnis,
-                    schwesterStatus))
+                    schwesterStatus, Personalpool))
                     yield return ev;
 
                 if (schwesterErgebnis.PatientHatKlinikVerlassen)
@@ -404,7 +404,7 @@ namespace simSharpSimulation
                 arztzimmer,
                 daten,
                 arztErgebnis,
-                arztStatus))
+                arztStatus, Personalpool))
                 yield return ev;
 
             if (arztErgebnis.PatientHatKlinikVerlassen)
@@ -467,7 +467,7 @@ namespace simSharpSimulation
                     behandlungBereitsFertig: true,
                     wegZumAusgang: rezeptionZumAusgangDauer,
                     behandlungsdauer: zweiteRezeptionsdauer,
-                    daten: daten, ergebnis: zweiteRezeptionErgebnis, prognoseStatus: rezeptionStatus))
+                    daten: daten, ergebnis: zweiteRezeptionErgebnis, prognoseStatus: rezeptionStatus, personalpool: Personalpool))
                     yield return ev;
 
                 if (zweiteRezeptionErgebnis.PatientHatKlinikVerlassen)
@@ -512,7 +512,7 @@ namespace simSharpSimulation
             }
 
             daten.LogEvent(AktuelleSimulationszeitMinuten(env), "benoetigt_schwester_vorbereitung", patientId);
-            bool direktZurSchwester = schwestern.IstFrei;
+            bool direktZurSchwester = Personalpool?.IstVerfuegbar("Schwester") ?? schwestern.IstFrei;
             daten.LogEvent(AktuelleSimulationszeitMinuten(env), direktZurSchwester ? "schwester_frei" : "schwester_nicht_frei", patientId);
             return direktZurSchwester;
         }
