@@ -22,6 +22,9 @@ public sealed class PersonalRollenPool
     // Zuweisung bis Aufgabenende, also auch waehrend des Personalweges.
     // Freies Personal behaelt seinen Standort, haelt aber keine Aufgabenreservierung am Platz.
     private readonly HashSet<string> belegtePlaetze = new(StringComparer.Ordinal);
+    // Behandlungsraeume sind bereits waehrend des Personalweges exklusiv reserviert.
+    // Mehrere Rezeptionstische im Empfang duerfen weiterhin parallel genutzt werden.
+    private readonly HashSet<string> einzelraeume;
     private readonly List<PersonalAnforderung> wartend = new();
     private long naechsteNummer;
 
@@ -41,6 +44,8 @@ public sealed class PersonalRollenPool
             throw new ArgumentException("Ungueltiges Schichtende.");
         this.env = env;
         this.plan = plan;
+        einzelraeume = plan.Arbeitsplaetze.Where(p => p.Rolle is "Arzt" or "Schwester")
+            .Select(p => p.RaumId).ToHashSet(StringComparer.Ordinal);
         schichtende = schichtendeMinuten;
         zufall = new Random(seed);
         // Genau ein veraenderliches Objekt je eingestellter Person und Tag;
@@ -57,7 +62,12 @@ public sealed class PersonalRollenPool
     }
 
     public IReadOnlyList<string> FreieArbeitsplatzIds(string rolle) =>
-        plan.Arbeitsplaetze.Where(p => p.Rolle == rolle && !belegtePlaetze.Contains(p.Id)).Select(p => p.Id).ToArray();
+        plan.Arbeitsplaetze.Where(p => p.Rolle == rolle && IstArbeitsplatzFrei(p)).Select(p => p.Id).ToArray();
+
+    private bool IstArbeitsplatzFrei(PersonalArbeitsplatz platz) =>
+        !belegtePlaetze.Contains(platz.Id) &&
+        (!einzelraeume.Contains(platz.RaumId) || !plan.Arbeitsplaetze.Any(p =>
+            p.RaumId == platz.RaumId && belegtePlaetze.Contains(p.Id)));
 
     // Kompatible numerische IDs fuer die bisherigen Trace-Auswertungen; die stabile ID bleibt zusaetzlich erhalten.
     internal int PersonalNummer(string id, string rolle) =>
@@ -85,7 +95,9 @@ public sealed class PersonalRollenPool
     // Die Person wird dadurch nicht verdoppelt und laeuft physisch nirgends hin.
     private void Einreihen(PersonalLaufzeit person)
     {
-        foreach (string rolle in person.Definition.Qualifikationen) freie[rolle].AddLast(person);
+        foreach (string rolle in person.Definition.Qualifikationen)
+            if (plan.RollenwechselErlaubt || rolle == person.Definition.Stammrolle)
+                freie[rolle].AddLast(person);
     }
 
     // Entscheidung 1: Welche wartende Aufgabenrolle hat Vorrang? Arzt, Schwester, Rezeption.
@@ -116,12 +128,16 @@ public sealed class PersonalRollenPool
             // Die Stammrolle ist nur eine Bevorzugung, keine feste Bindung und kein Rueckruf.
             var person = freie[anforderung.Rolle]
                 .OrderBy(p => p.Definition.Stammrolle == anforderung.Rolle ? 0 : 1)
-                .ThenBy(p => p.Definition.Qualifikationen.Count).FirstOrDefault();
-            var plaetze = plan.Arbeitsplaetze.Where(p => p.Rolle == anforderung.Rolle && !belegtePlaetze.Contains(p.Id)).ToArray();
+                .ThenBy(p => plan.RollenwechselErlaubt ? p.Definition.Qualifikationen.Count : 1).FirstOrDefault();
+            var plaetze = plan.Arbeitsplaetze.Where(p => p.Rolle == anforderung.Rolle && IstArbeitsplatzFrei(p)).ToArray();
             if (person is null || plaetze.Length == 0) continue;
-            // Den Arbeitsplatz mit eigenem, reproduzierbar gesetztem Zufallsgenerator waehlen.
-            // Die Auswahl verbraucht dadurch keine Zufallszahlen fuer Patienten oder Behandlungsdauern.
-            var platz = plaetze[zufall.Next(plaetze.Length)];
+            // Arzt/Schwester bevorzugen ihren konfigurierten Startarbeitsplatz.
+            // Ist dessen Raum reserviert oder die Aufgabenrolle anders, dient ein
+            // anderer freier Raum als Ausweichplatz. Kein Rueckruf laufender Aufgaben.
+            // Nur diese Ausweichwahl und die Rezeption nutzen den eigenen Zufallsgenerator.
+            var eigenerPlatz = anforderung.Rolle is "Arzt" or "Schwester"
+                ? plaetze.FirstOrDefault(p => p.Id == plan.Startplaetze[person.Id]) : null;
+            var platz = eigenerPlatz ?? plaetze[zufall.Next(plaetze.Length)];
             // Sofort aus ALLEN Idle-Listen entfernen, bevor die Zuweisung gemeldet wird.
             // SimSharp verarbeitet diesen Block ohne yield; keine zweite Aufgabe kann die Person dazwischen buchen.
             foreach (string rolle in person.Definition.Qualifikationen) freie[rolle].Remove(person);

@@ -6,7 +6,8 @@ namespace simSharpSimulation;
 
 // ROLLENWECHSEL - Reine Eingabedaten ohne Godot-Typen: Ein Arbeitsplatz hat eine
 // eindeutige ID, seine Aufgabenrolle, einen Raum und eine Position in der Grundrissebene.
-// Mehrere Arbeitsplaetze im selben Raum koennen getrennt reserviert werden.
+// Rezeptionstische koennen getrennt reserviert werden; Arzt-/Schwesterraeume
+// werden vom Rollenpool jeweils exklusiv fuer eine Aufgabe reserviert.
 public sealed record PersonalArbeitsplatz(string Id, string Rolle, string RaumId, double X, double Z);
 public sealed record PersonalWegpunkt(double X, double Z);
 public sealed record PersonalWeg(string VonId, string NachId, IReadOnlyList<PersonalWegpunkt> Punkte);
@@ -18,14 +19,16 @@ public sealed class PersonalEinsatzplan
     public IReadOnlyList<PersonalArbeitsplatz> Arbeitsplaetze { get; }
     public IReadOnlyDictionary<string, string> Startplaetze { get; }
     public double MeterProSekunde { get; }
+    public bool RollenwechselErlaubt { get; }
     private readonly Dictionary<(string, string), IReadOnlyList<PersonalWegpunkt>> wege = new();
 
     // Der Plan bleibt fuer den gesamten Lauf unveraendert. Vorschau und Echtlauf erhalten
     // dieselben Eingaben, aber jeweils eigene veraenderliche Personalzustaende.
-    // Startplaetze legen nur den Tagesbeginn fest; spaetere Arbeitsplaetze waehlt der Rollenpool.
+    // Startplaetze legen den Tagesbeginn und den bevorzugten eigenen Arbeitsplatz
+    // fuer Arzt-/Schwesteraufgaben fest; freie Ausweichraeume waehlt der Rollenpool.
     public PersonalEinsatzplan(IEnumerable<PersonalDefinition> personen, IEnumerable<PersonalArbeitsplatz> plaetze,
         IReadOnlyDictionary<string, string> startplaetze, IEnumerable<PersonalWeg>? laufwege = null,
-        double meterProSekunde = 1.2)
+        double meterProSekunde = 1.2, bool rollenwechselErlaubt = true)
     {
         ArgumentNullException.ThrowIfNull(personen);
         ArgumentNullException.ThrowIfNull(plaetze);
@@ -52,6 +55,7 @@ public sealed class PersonalEinsatzplan
         Startplaetze = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
             startplaetze.ToDictionary(x => x.Key, x => x.Value));
         MeterProSekunde = meterProSekunde;
+        RollenwechselErlaubt = rollenwechselErlaubt;
         foreach (var weg in laufwege ?? Array.Empty<PersonalWeg>())
         {
             if (!nachId.TryGetValue(weg.VonId, out var von) || !nachId.TryGetValue(weg.NachId, out var nach))
@@ -89,7 +93,7 @@ public sealed class PersonalEinsatzplan
     {
         var p = personen.ToArray();
         var a = p.SelectMany(x => x.Qualifikationen.Select(r =>
-            new PersonalArbeitsplatz(x.Id + "/" + r, r, r, 0, 0))).ToArray();
+            new PersonalArbeitsplatz(x.Id + "/" + r, r, x.Id + "/" + r, 0, 0))).ToArray();
         return new(p, a, p.ToDictionary(x => x.Id, x => x.Id + "/" + x.Stammrolle));
     }
 }
