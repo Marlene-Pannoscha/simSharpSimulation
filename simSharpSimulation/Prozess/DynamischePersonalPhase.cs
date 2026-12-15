@@ -29,9 +29,7 @@ public static class DynamischePersonalPhase
             if (!warFrei) daten.LogEvent(Jetzt(), "wartet_in_rezeption_warteschlange", patientId);
         }
         if (wartetSchwester) daten.LogEvent(Jetzt(), "betritt_schwester_warteschlange", patientId);
-        // Rezeption: gleiche Patientenprioritaet fuer alle, daher Eingangsreihenfolge.
-        // Schwester/Arzt: Kurz=1, Mittel=2, Lang=3. Das ist eine Modellregel nach Patiententyp,
-        // keine medizinische Dringlichkeit. Der Rollenrang wird im Pool noch davor verglichen.
+        // Innerhalb jeder Rolle gilt FIFO; der Rollenrang wird im Pool davor verglichen.
         int prioritaet = rolle == "Rezeption" ? 0 : ErmittlePatientenPrioritaet(patientenTyp);
         prognose.RegistriereWartend(patientId, behandlungsdauer, prioritaet);
         bool abgebrochen = Jetzt() >= schichtende;

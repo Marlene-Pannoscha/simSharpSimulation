@@ -19,8 +19,8 @@ public sealed class PersonalAnforderung : IDisposable
     public bool IstFreigegeben { get; private set; }
     public int PatientId { get; }
     internal bool RueckgabeErfolgt { get; set; }
-    // Patientenprioritaet innerhalb einer Rolle; kleinere Zahl kommt zuerst.
-    // Nummer ist die fortlaufende Anforderungsreihenfolge und loest Gleichstaende auf.
+    // Prioritaet bleibt fuer bestehende Aufrufer erhalten, beeinflusst die Zuteilung aber nicht.
+    // Nummer ist die fortlaufende Anforderungsreihenfolge (FIFO innerhalb einer Rolle).
     internal int Prioritaet { get; }
     internal long Nummer { get; }
 

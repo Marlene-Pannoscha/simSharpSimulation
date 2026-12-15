@@ -98,7 +98,7 @@ public sealed class PersonalRollenPool
         _ => throw new ArgumentException("Unbekannte Rolle: " + rolle)
     };
 
-    // Entscheidungskette: Aufgabenrolle -> Patientenprioritaet -> Anforderungsreihenfolge.
+    // Entscheidungskette: Aufgabenrolle -> Anforderungsreihenfolge (FIFO).
     // Danach geeignete freie Person waehlen: passende Stammrolle zuerst,
     // danach weniger erlaubte Rollen und bei Gleichstand FIFO der freien Personen.
     // Nicht ausfuehrbare Aufgaben werden uebersprungen; andere passende Aufgaben koennen parallel starten.
@@ -106,9 +106,9 @@ public sealed class PersonalRollenPool
     {
         if (Jetzt >= schichtende) return;
         // Nur aktuell ausfuehrbare Aufgaben werden zugeteilt. Rollenrang gilt vor
-        // Patientenprioritaet; FIFO entscheidet bei Gleichstand innerhalb einer Rolle.
+        // FIFO entscheidet innerhalb einer Rolle.
         foreach (var anforderung in wartend.OrderBy(a => Rollenrang(a.Rolle))
-            .ThenBy(a => a.Prioritaet).ThenBy(a => a.Nummer).ToArray())
+            .ThenBy(a => a.Nummer).ToArray())
         {
             // Zuerst Personal mit der Stammrolle der Aufgabe. Ist niemand frei, darf
             // anderes qualifiziertes Personal aushelfen. Innerhalb beider Gruppen gilt:

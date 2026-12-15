@@ -41,7 +41,7 @@ ueber den gemeinsamen PersonalRollenPool.
 ## Regeln im gemeinsamen Pool
 
 1. Ausfuehrbare Aufgaben nach Arzt, Schwester, Rezeption sortieren.
-2. Innerhalb einer Rolle Patientenprioritaet, danach Anforderungsreihenfolge verwenden.
+2. Innerhalb einer Rolle die Anforderungsreihenfolge (FIFO) verwenden.
 3. Unter geeigneten freien Personen passende Stammrolle bevorzugen; anschliessend
    weniger erlaubte Rollen und bei Gleichstand die FIFO-Reihenfolge verwenden.
 4. Person sofort aus allen passenden Idle-Warteschlangen entfernen und Arbeitsplatz reservieren.

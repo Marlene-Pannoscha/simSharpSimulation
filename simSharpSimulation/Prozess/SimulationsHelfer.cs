@@ -12,19 +12,11 @@ namespace simSharpSimulation
             return (env.Now - env.StartDate).TotalMinutes;
         }
 
-        // SimSharp bevorzugt kleinere Prioritaetswerte; bei Gleichstand gilt die Anforderungsreihenfolge.
-        // ROLLENWECHSEL - Diese bestehende Patiententypregel gilt innerhalb von Arzt-/Schwesteraufgaben.
-        // Sie bewertet kurze vor mittleren vor langen Typen; Terminstatus und medizinische
-        // Dringlichkeit werden hier nicht verglichen. An der Rezeption verwendet der neue Ablauf FIFO.
+        // Alle Patiententypen erhalten dieselbe Prioritaet: Innerhalb einer Rolle
+        // entscheidet allein die Reihenfolge der Anforderungen (FIFO).
         internal static int ErmittlePatientenPrioritaet(PatientenTyp typ)
         {
-            return typ switch
-            {
-                PatientenTyp.Kurz => 1,
-                PatientenTyp.Mittel => 2,
-                PatientenTyp.Lang => 3,
-                _ => 3
-            };
+            return 0;
         }
 
         internal static Event WarteAufRessourceOderSchichtende(
